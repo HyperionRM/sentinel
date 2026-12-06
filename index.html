@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentinel</title>
+<meta name="theme-color" content="#05080f">
+<meta name="description" content="Sentinel · งานค้างโครงการและรายงาน VM">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sentinel">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#05080f;color:#e6f1ff;font-family:"Chakra Petch",system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(5,8,15,.92);border-bottom:1px solid rgba(0,229,255,.22);box-shadow:0 0 24px rgba(0,229,255,.08);flex:none}
+.brand{font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:.22em;font-size:15px;color:#00e5ff;text-shadow:0 0 10px rgba(0,229,255,.7);display:flex;align-items:center;gap:8px;white-space:nowrap;background:none;border:0;cursor:pointer;padding:0 4px 0 0}
+.brand i{width:9px;height:9px;border-radius:50%;background:#39ff88;box-shadow:0 0 10px #39ff88;animation:pulse 2s infinite}
+.brand.off i{background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+@media (max-width:420px){.brand span{display:none}}
+.tab{flex:1;text-align:center;color:#9fb3cc;border:1px solid rgba(0,229,255,.18);background:rgba(13,22,40,.6);border-radius:10px;padding:8px;font:600 14px/1.3 "Chakra Petch",sans-serif;cursor:pointer;transition:.2s}
+.tab.on{color:#05080f;background:linear-gradient(90deg,#00e5ff,#39c6ff);border-color:#00e5ff;box-shadow:0 0 16px rgba(0,229,255,.45)}
+main{position:relative;flex:1}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080f;visibility:hidden}
+iframe.on{visibility:visible}
+.load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#7f93b0;font-size:14px;pointer-events:none}
+.ring{width:46px;height:46px;border-radius:50%;border:3px solid rgba(0,229,255,.15);border-top-color:#00e5ff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.setup{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 80% -10%,rgba(0,229,255,.14),transparent 60%),#05080f;z-index:50}
+.setup.show{display:flex}
+.box{width:100%;max-width:440px;background:rgba(13,22,40,.85);border:1px solid rgba(0,229,255,.25);border-radius:16px;padding:22px;box-shadow:0 0 30px rgba(0,229,255,.12)}
+.box h1{font-family:Orbitron,sans-serif;letter-spacing:.2em;color:#00e5ff;font-size:20px;text-shadow:0 0 12px rgba(0,229,255,.6);margin-bottom:6px}
+.box p{color:#9fb3cc;font-size:14px;line-height:1.6;margin-bottom:14px}
+.box textarea{width:100%;min-height:90px;background:rgba(5,8,15,.8);color:#e6f1ff;border:1px solid rgba(0,229,255,.3);border-radius:10px;padding:10px;font:13px/1.4 monospace;resize:vertical}
+.box textarea:focus{outline:none;border-color:#00e5ff;box-shadow:0 0 0 3px rgba(0,229,255,.18)}
+.box button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;font:700 15px "Chakra Petch",sans-serif;color:#05080f;background:linear-gradient(90deg,#00e5ff,#39c6ff);box-shadow:0 0 16px rgba(0,229,255,.35);cursor:pointer}
+.box .ghost{background:rgba(127,147,176,.16);color:#e6f1ff;box-shadow:none}
+.err{color:#ff4d6d;font-size:13px;margin-top:8px;min-height:1em}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="brand" id="brand" title="ตั้งค่าลิงก์"><i></i><span>SENTINEL</span></button>
+  <div class="tab on" data-v="tasks">📋 งานค้าง</div>
+  <div class="tab" data-v="dash">✅ รายงาน VM</div>
+</div>
+<main>
+  <div class="load" id="load"><div class="ring"></div>กำลังเชื่อมต่อ Sentinel…</div>
+  <iframe id="f-tasks" class="on" title="งานค้าง" allow="clipboard-write"></iframe>
+  <iframe id="f-dash" title="รายงาน VM" allow="clipboard-write"></iframe>
+</main>
+
+<div class="setup" id="setup">
+  <div class="box">
+    <h1>SENTINEL</h1>
+    <p>วางลิงก์ Sentinel เดิม (ลิงก์ script.google.com ที่มี <b>?k=</b>) ครั้งเดียว แอปจะจำไว้ในเครื่องนี้</p>
+    <textarea id="url" placeholder="https://script.google.com/macros/s/…/exec?k=…"></textarea>
+    <div class="err" id="err"></div>
+    <button id="save">เชื่อมต่อ</button>
+    <button id="cancel" class="ghost">ยกเลิก</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='sentinel.cfg', cfg=null;
+  try{cfg=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  var $=function(id){return document.getElementById(id)};
+  var frames={tasks:$('f-tasks'),dash:$('f-dash')}, loaded={tasks:false,dash:false}, view='tasks';
+
+  function parse(s){
+    s=String(s||'').trim();
+    var m=s.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec[^\s]*/);
+    if(!m) return null;
+    try{var u=new URL(m[0]);var k=u.searchParams.get('k');if(!k)return null;
+      return {base:u.origin+u.pathname,k:k.replace(/[^A-Za-z0-9]/g,'')};}catch(e){return null}
+  }
+  function src(v){return cfg.base+'?'+(v==='dash'?'page=dash&':'')+'k='+encodeURIComponent(cfg.k)+'&embed=1'}
+  function load(v){ if(!cfg) return; loaded[v]=true; frames[v].src=src(v); }
+  function show(v){
+    view=v;
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.v===v)});
+    for(var x in frames) frames[x].classList.toggle('on',x===v);
+    if(!loaded[v]) load(v);
+    try{localStorage.setItem('sentinel.view',v)}catch(e){}
+  }
+  function openSetup(first){
+    $('setup').classList.add('show'); $('cancel').style.display=first?'none':'block';
+    $('url').value=cfg?src('tasks').replace('&embed=1',''):''; $('err').textContent='';
+  }
+  frames.tasks.onload=frames.dash.onload=function(){ $('load').style.display='none'; };
+  document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
+    if(t.dataset.v===view){ loaded[view]=false; load(view); } else show(t.dataset.v);
+  }});
+  $('brand').onclick=function(){openSetup(false)};
+  $('cancel').onclick=function(){$('setup').classList.remove('show')};
+  $('save').onclick=function(){
+    var c=parse($('url').value);
+    if(!c){ $('err').textContent='ลิงก์ไม่ถูกต้อง ต้องเป็นลิงก์ script.google.com/macros/s/…/exec?k=…'; return; }
+    cfg=c; try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}
+    $('setup').classList.remove('show'); loaded={tasks:false,dash:false}; $('load').style.display='flex';
+    show(view); setTimeout(function(){ load(view==='tasks'?'dash':'tasks') },1500);
+  };
+  // รับลิงก์ผ่าน #setup=<url> ได้ด้วย
+  if(location.hash.indexOf('#setup=')===0){ var c=parse(decodeURIComponent(location.hash.slice(7))); if(c){cfg=c;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}} history.replaceState(null,'',location.pathname); }
+  if(!cfg){ $('load').style.display='none'; openSetup(true); }
+  else { var v0='tasks'; try{v0=localStorage.getItem('sentinel.view')||'tasks'}catch(e){} show(v0); setTimeout(function(){ load(v0==='tasks'?'dash':'tasks') },1500); }
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+  window.addEventListener('online',function(){$('brand').classList.remove('off')});
+  window.addEventListener('offline',function(){$('brand').classList.add('off')});
+})();
+</script>
+</body>
+</html>
